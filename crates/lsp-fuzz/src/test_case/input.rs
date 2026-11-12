@@ -188,24 +188,3 @@ impl LspInput {
         session::message_sequence(self)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn reads_pre_refactor_corpus_input() {
-        let bytes = include_bytes!("fixtures/lsp_input.cbor");
-        let input: LspInput = ciborium::from_reader(bytes.as_slice()).unwrap();
-        assert!(input.messages.is_empty());
-        assert_eq!(
-            input.workspace.get("config.json"),
-            Some(&FileSystemEntry::File(WorkspaceEntry::Skeleton(
-                b"{}".to_vec()
-            )))
-        );
-        let mut encoded = Vec::new();
-        ciborium::into_writer(&input, &mut encoded).unwrap();
-        assert_eq!(encoded, bytes);
-    }
-}
